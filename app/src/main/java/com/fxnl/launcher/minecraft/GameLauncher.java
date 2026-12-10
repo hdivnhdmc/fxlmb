@@ -64,6 +64,11 @@ public class GameLauncher {
         RendererManager.RendererInfo renderer = RendererManager.getInstance(context).resolveBestOrFallback(instance.rendererId);
         File gameDir = InstanceManager.getInstance(context).getInstanceDir(instance.id);
 
+        String nativeDir = context.getApplicationInfo().nativeLibraryDir;
+        StringBuilder ldPath = new StringBuilder();
+        collectLibDirs(runtime.rootDir, ldPath);
+        ldPath.append(nativeDir).append(":/system/lib64:/vendor/lib64");
+        NativeEngine.nativeSetEnv("LD_LIBRARY_PATH", ldPath.toString());
         NativeEngine.nativeSetEnv("HOME", gameDir.getAbsolutePath());
         NativeEngine.nativeSetEnv("JAVA_HOME", runtime.rootDir.getAbsolutePath());
         NativeEngine.nativeSetEnv("TMPDIR", StorageManager.getInstance(context).getTempDir().getAbsolutePath());
@@ -89,5 +94,22 @@ public class GameLauncher {
         int exitCode = NativeEngine.nativeLaunchJvm(runtime.getLibJliFile().getAbsolutePath(), args, gameDir.getAbsolutePath());
         log.i("GameLauncher", "JVM exited with code " + exitCode);
         return exitCode;
+    }
+
+    private static void collectLibDirs(File dir, StringBuilder sb) {
+        if (dir == null || !dir.isDirectory()) return;
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        boolean hasSo = false;
+        for (File f : files) {
+            if (f.isFile() && f.getName().endsWith(".so")) {
+                hasSo = true;
+            } else if (f.isDirectory()) {
+                collectLibDirs(f, sb);
+            }
+        }
+        if (hasSo) {
+            sb.append(dir.getAbsolutePath()).append(":");
+        }
     }
 }

@@ -8,10 +8,12 @@ import java.io.IOException;
 public class StorageManager {
     private static StorageManager instance;
     private final File rootDir;
+    private final File internalRuntimesDir;
 
     private StorageManager(Context context) {
         File ext = context.getExternalFilesDir(null);
         this.rootDir = (ext != null) ? new File(ext, "fxnl") : new File(context.getFilesDir(), "fxnl");
+        this.internalRuntimesDir = new File(context.getFilesDir(), "runtimes");
     }
 
     public static synchronized StorageManager getInstance(Context context) {
@@ -39,7 +41,7 @@ public class StorageManager {
     public File getVersionsDir() { return new File(getMinecraftDir(), "versions"); }
     public File getLibrariesDir() { return new File(getMinecraftDir(), "libraries"); }
     public File getAssetsDir() { return new File(getMinecraftDir(), "assets"); }
-    public File getRuntimesDir() { return new File(rootDir, "runtimes"); }
+    public File getRuntimesDir() { return internalRuntimesDir; }
     public File getInstancesDir() { return new File(rootDir, "instances"); }
     public File getLogsDir() { return new File(rootDir, "logs"); }
     public File getTempDir() { return new File(rootDir, "temp"); }
