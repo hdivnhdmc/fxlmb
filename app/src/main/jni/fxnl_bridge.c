@@ -28,10 +28,37 @@ static fxnl_input_key_t p_input_key = NULL;
 static fxnl_input_mouse_btn_t p_input_mouse_btn = NULL;
 static fxnl_input_cursor_t p_input_cursor = NULL;
 
+static int pfd[2];
+static pthread_t log_thread;
+
+static void *stdout_log_thread(void *arg) {
+    ssize_t rdsz;
+    char buf[1024];
+    while ((rdsz = read(pfd[0], buf, sizeof(buf) - 1)) > 0) {
+        if (buf[rdsz - 1] == '\n') --rdsz;
+        buf[rdsz] = 0;
+        __android_log_write(ANDROID_LOG_INFO, "FXNL_JVM", buf);
+    }
+    return NULL;
+}
+
+static void start_stdio_redirect(void) {
+    setvbuf(stdout, 0, _IOLBF, 0);
+    setvbuf(stderr, 0, _IONBF, 0);
+    if (pipe(pfd) == 0) {
+        dup2(pfd[1], 1);
+        dup2(pfd[1], 2);
+        pthread_create(&log_thread, NULL, stdout_log_thread, NULL);
+        pthread_detach(log_thread);
+    }
+}
+
 JNIEXPORT jboolean JNICALL
 Java_com_fxnl_launcher_nativebridge_NativeEngine_nativeInit(
     JNIEnv *env, jclass clazz, jstring runtimeDir, jstring rendererLib) {
     pthread_mutex_lock(&g_bridge_lock);
+    start_stdio_redirect();
+
     const char *c_renderer = (*env)->GetStringUTFChars(env, rendererLib, NULL);
     const char *c_runtime = (*env)->GetStringUTFChars(env, runtimeDir, NULL);
 
@@ -53,13 +80,23 @@ Java_com_fxnl_launcher_nativebridge_NativeEngine_nativeInit(
         LOGI("Loaded renderer library: %s", c_renderer);
     }
 
-    // Attempt to bind optional Pojav/Mojo GLFW stub symbols if bundled in jniLibs
-    g_glfw_handle = dlopen("libpojavexec.so", RTLD_LAZY | RTLD_GLOBAL);
+    // Load MojoLauncher / PojavLauncher execution & GLFW bridges
+    dlopen("libopenal.so", RTLD_LAZY | RTLD_GLOBAL);
+    dlopen("libSDL3.so", RTLD_LAZY | RTLD_GLOBAL);
+    dlopen("libglfw.so", RTLD_LAZY | RTLD_GLOBAL);
+
+    g_glfw_handle = dlopen("libmojoexec.so", RTLD_LAZY | RTLD_GLOBAL);
     if (!g_glfw_handle) {
-        g_glfw_handle = dlopen("liblwjgl_opengl.so", RTLD_LAZY | RTLD_GLOBAL);
+        g_glfw_handle = dlopen("libpojavexec.so", RTLD_LAZY | RTLD_GLOBAL);
+    }
+    if (!g_glfw_handle) {
+        g_glfw_handle = dlopen("libglfw.so", RTLD_LAZY | RTLD_GLOBAL);
     }
     if (g_glfw_handle) {
         p_glfw_set_window = (fxnl_glfw_set_window_t) dlsym(g_glfw_handle, "pojav_set_window");
+        if (!p_glfw_set_window) {
+            p_glfw_set_window = (fxnl_glfw_set_window_t) dlsym(g_glfw_handle, "mojo_set_window");
+        }
         p_input_key = (fxnl_input_key_t) dlsym(g_glfw_handle, "CallbackBridge_nativeSendKey");
         p_input_mouse_btn = (fxnl_input_mouse_btn_t) dlsym(g_glfw_handle, "CallbackBridge_nativeSendMouseButton");
         p_input_cursor = (fxnl_input_cursor_t) dlsym(g_glfw_handle, "CallbackBridge_nativeSendCursorPos");
