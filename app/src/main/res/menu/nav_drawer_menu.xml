@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item android:id="@+id/nav_home" android:title="@string/nav_home" />
+        <item android:id="@+id/nav_versions" android:title="@string/nav_versions" />
+        <item android:id="@+id/nav_installations" android:title="@string/nav_installations" />
+        <item android:id="@+id/nav_accounts" android:title="@string/nav_accounts" />
+        <item android:id="@+id/nav_mods" android:title="@string/nav_mods" />
+        <item android:id="@+id/nav_modpacks" android:title="@string/nav_modpacks" />
+        <item android:id="@+id/nav_resource_packs" android:title="@string/nav_resource_packs" />
+        <item android:id="@+id/nav_shader_packs" android:title="@string/nav_shader_packs" />
+        <item android:id="@+id/nav_controls" android:title="@string/nav_controls" />
+        <item android:id="@+id/nav_graphics" android:title="@string/nav_graphics" />
+        <item android:id="@+id/nav_settings" android:title="@string/nav_settings" />
+        <item android:id="@+id/nav_downloads" android:title="@string/nav_downloads" />
+        <item android:id="@+id/nav_logs" android:title="@string/nav_logs" />
+        <item android:id="@+id/nav_about" android:title="@string/nav_about" />
+    </group>
+</menu>

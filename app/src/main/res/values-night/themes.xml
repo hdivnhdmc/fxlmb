@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FXNLLauncher" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/fxnl_emerald</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">@color/fxnl_surface</item>
+        <item name="android:windowBackground">@color/fxnl_charcoal_bg</item>
+        <item name="android:statusBarColor">@color/fxnl_charcoal_bg</item>
+        <item name="android:navigationBarColor">@color/fxnl_charcoal_bg</item>
+    </style>
+</resources>

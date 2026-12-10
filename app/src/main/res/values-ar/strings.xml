@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FXNL Launcher</string>
+    <string name="developer_credit">تطوير: محسن (Mohsen)</string>
+    <string name="app_version_label">الإصدار 1.0.0 (ARM64)</string>
+
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_versions">الإصدارات</string>
+    <string name="nav_installations">التثبيتات</string>
+    <string name="nav_accounts">الحسابات</string>
+    <string name="nav_mods">المودات</string>
+    <string name="nav_modpacks">حزم المودات</string>
+    <string name="nav_resource_packs">حزم الموارد</string>
+    <string name="nav_shader_packs">الشادرات</string>
+    <string name="nav_controls">التحكم</string>
+    <string name="nav_graphics">الرسوميات</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_downloads">التنزيلات</string>
+    <string name="nav_logs">السجلات</string>
+    <string name="nav_about">حول التطبيق</string>
+
+    <string name="btn_play">تشغيل ماينكرافت</string>
+    <string name="btn_install">تثبيت الإصدار</string>
+    <string name="btn_continue">متابعة</string>
+    <string name="welcome_subtitle">ماينكرافت: إصدار جافا للأندرويد</string>
+    <string name="select_language">اختر اللغة</string>
+    <string name="lang_arabic">العربية (افتراضي)</string>
+    <string name="lang_english">English</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fxnl_emerald">#10B981</color>
+    <color name="fxnl_emerald_dark">#059669</color>
+    <color name="fxnl_emerald_soft">#1F10B981</color>
+    <color name="fxnl_charcoal_bg">#121614</color>
+    <color name="fxnl_surface">#1B211E</color>
+    <color name="fxnl_surface_elevated">#232B27</color>
+    <color name="fxnl_outline">#2E3A34</color>
+    <color name="fxnl_text_primary">#F3F4F6</color>
+    <color name="fxnl_text_secondary">#9CA3AF</color>
+    <color name="fxnl_error">#EF4444</color>
+    <color name="fxnl_warning">#F59E0B</color>
+
+    <color name="fxnl_light_bg">#F3F6F4</color>
+    <color name="fxnl_light_surface">#FFFFFF</color>
+    <color name="fxnl_light_text">#111827</color>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FXNLLauncher" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/fxnl_emerald</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">@color/fxnl_emerald_dark</item>
+        <item name="android:statusBarColor">@color/fxnl_charcoal_bg</item>
+        <item name="android:navigationBarColor">@color/fxnl_charcoal_bg</item>
+    </style>
+
+    <style name="Theme.FXNLLauncher.Game" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>

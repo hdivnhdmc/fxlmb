@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fxnl_charcoal_bg"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_ram_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/fxnl_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <SeekBar
+            android:id="@+id/seek_ram"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="JVM Arguments"
+            android:textColor="@color/fxnl_text_primary"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/et_jvm_args"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@color/fxnl_surface"
+            android:padding="12dp"
+            android:textColor="@color/fxnl_text_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_toggle_lang"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/fxnl_surface_elevated"
+            android:text="Switch Language (AR / EN)"
+            android:textColor="@color/fxnl_text_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_toggle_theme"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/fxnl_surface_elevated"
+            android:text="Toggle Dark / Light Theme"
+            android:textColor="@color/fxnl_text_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_install_java17"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/fxnl_emerald"
+            android:text="Download Java 17 ARM64 Runtime"
+            android:textColor="#FFFFFF" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_install_java21"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/fxnl_emerald"
+            android:text="Download Java 21 ARM64 Runtime"
+            android:textColor="#FFFFFF" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_clear_temp"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/fxnl_error"
+            android:text="Clean Temporary Files"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+</ScrollView>
