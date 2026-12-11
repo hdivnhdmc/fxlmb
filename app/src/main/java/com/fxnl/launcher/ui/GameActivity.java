@@ -52,8 +52,8 @@ public class GameActivity extends AppCompatActivity implements SurfaceHolder.Cal
                 try {
                     int code = GameLauncher.launchBlocking(this, ic, w, h);
                     runOnUiThread(() -> {
-                        tvStatus.setText("Game exited with code " + code);
-                        finish();
+                        tvStatus.setVisibility(View.VISIBLE);
+                        tvStatus.setText("JVM exited with code " + code + " (check Logs for details)");
                     });
                 } catch (Exception e) {
                     LogManager.getInstance(this).e("GameActivity", "Launch failed", e);

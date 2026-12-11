@@ -88,6 +88,8 @@ public class GameLauncher {
 
         String[] args = GameArguments.buildLaunchArgs(context, instance, account, runtime, width, height);
         log.i("GameLauncher", "Launching " + instance.mcVersion + " with renderer=" + renderer.id + " RAM=" + instance.ramMb + "MB");
+        String[] argsCheck = args;
+        log.i("GameLauncher", "Built args count=" + argsCheck.length + " jli=" + runtime.getLibJliFile().getAbsolutePath());
 
         instance.lastPlayedMs = System.currentTimeMillis();
         InstanceManager.getInstance(context).saveInstance(instance);
