@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "fxnl_bridge.h"
 #include <android/log.h>
 #include <android/native_window_jni.h>
@@ -34,11 +35,18 @@ static pthread_t log_thread;
 static void *stdout_log_thread(void *arg) {
     ssize_t rdsz;
     char buf[1024];
+    const char *log_path = getenv("FXNL_LOG_FILE");
+    FILE *fp = (log_path && strlen(log_path) > 0) ? fopen(log_path, "a") : NULL;
     while ((rdsz = read(pfd[0], buf, sizeof(buf) - 1)) > 0) {
-        if (buf[rdsz - 1] == '\n') --rdsz;
         buf[rdsz] = 0;
+        if (fp) {
+            fprintf(fp, "[JVM] %s", buf);
+            fflush(fp);
+        }
+        if (buf[rdsz - 1] == '\n') buf[rdsz - 1] = 0;
         __android_log_write(ANDROID_LOG_INFO, "FXNL_JVM", buf);
     }
+    if (fp) fclose(fp);
     return NULL;
 }
 

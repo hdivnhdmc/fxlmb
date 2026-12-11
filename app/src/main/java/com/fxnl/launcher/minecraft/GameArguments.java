@@ -58,7 +58,8 @@ public class GameArguments {
         args.add("-Xmx" + instance.ramMb + "M");
         args.add("-Duser.home=" + gameDir.getAbsolutePath());
         args.add("-Djava.io.tmpdir=" + storage.getTempDir().getAbsolutePath());
-        args.add("-Dorg.lwjgl.opengl.libname=" + context.getApplicationInfo().nativeLibraryDir);
+        args.add("-Dorg.lwjgl.opengl.libname=libgl4es_114.so");
+        args.add("-Dorg.lwjgl.librarypath=" + context.getApplicationInfo().nativeLibraryDir);
         args.add("-Djava.library.path=" + context.getApplicationInfo().nativeLibraryDir);
 
         if (instance.jvmArgs != null && !instance.jvmArgs.trim().isEmpty()) {

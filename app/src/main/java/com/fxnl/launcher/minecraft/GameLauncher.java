@@ -72,6 +72,7 @@ public class GameLauncher {
         NativeEngine.nativeSetEnv("HOME", gameDir.getAbsolutePath());
         NativeEngine.nativeSetEnv("JAVA_HOME", runtime.rootDir.getAbsolutePath());
         NativeEngine.nativeSetEnv("TMPDIR", StorageManager.getInstance(context).getTempDir().getAbsolutePath());
+        NativeEngine.nativeSetEnv("FXNL_LOG_FILE", log.getLogFile().getAbsolutePath());
         NativeEngine.nativeSetEnv("FXNL_RENDERER", renderer.id);
         NativeEngine.nativeSetEnv("LIBGL_ES", "2");
         NativeEngine.nativeSetEnv("AWTSTUB_WIDTH", String.valueOf(width));

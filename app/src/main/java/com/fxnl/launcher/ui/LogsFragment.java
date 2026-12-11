@@ -66,8 +66,22 @@ public class LogsFragment extends Fragment {
 
     private void refresh() {
         cards.clear();
-        for (LogManager.LogEntry e : LogManager.getInstance(requireContext()).getEntries(levelFilter, query)) {
-            cards.add(new GenericCardAdapter.CardItem("[" + e.level + "] " + e.tag, e.timestamp + " — " + e.message, "", null));
+        java.io.File logFile = LogManager.getInstance(requireContext()).getLogFile();
+        if (logFile.exists()) {
+            try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(logFile))) {
+                java.util.List<String> lines = new java.util.ArrayList<>();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (query.isEmpty() || line.toLowerCase(java.util.Locale.US).contains(query.toLowerCase(java.util.Locale.US))) {
+                        lines.add(line);
+                    }
+                }
+                int start = Math.max(0, lines.size() - 200);
+                for (int i = lines.size() - 1; i >= start; i--) {
+                    cards.add(new GenericCardAdapter.CardItem("LOG", lines.get(i), "", null));
+                }
+            } catch (Exception ignored) {
+            }
         }
         adapter.notifyDataSetChanged();
     }
