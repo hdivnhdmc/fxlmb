@@ -15,6 +15,7 @@
 static ANativeWindow *g_window = NULL;
 static void *g_renderer_handle = NULL;
 static void *g_glfw_handle = NULL;
+static char g_runtime_dir[512] = {0};
 static int g_window_width = 0;
 static int g_window_height = 0;
 static pthread_mutex_t g_bridge_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -31,6 +32,59 @@ static fxnl_input_cursor_t p_input_cursor = NULL;
 
 static int pfd[2];
 static pthread_t log_thread;
+
+static void write_log_line(const char *msg) {
+    const char *log_path = getenv("FXNL_LOG_FILE");
+    if (log_path && strlen(log_path) > 0) {
+        FILE *fp = fopen(log_path, "a");
+        if (fp) {
+            fprintf(fp, "[NATIVE] %s\n", msg);
+            fclose(fp);
+        }
+    }
+    LOGI("%s", msg);
+}
+
+static void try_dlopen_rel(const char *base, const char *rel) {
+    char path[768];
+    snprintf(path, sizeof(path), "%s/%s", base, rel);
+    if (access(path, F_OK) != 0) return;
+    void *h = dlopen(path, RTLD_LAZY | RTLD_GLOBAL);
+    char msg[896];
+    if (h) {
+        snprintf(msg, sizeof(msg), "dlopen %s OK", rel);
+    } else {
+        snprintf(msg, sizeof(msg), "dlopen %s FAIL: %s", rel, dlerror());
+    }
+    write_log_line(msg);
+}
+
+static void preload_jre_libs(const char *rt) {
+    if (!rt || strlen(rt) == 0) return;
+    const char *libs[] = {
+        "lib/libjsig.so",
+        "lib/server/libjsig.so",
+        "lib/aarch64/libjsig.so",
+        "lib/aarch64/server/libjsig.so",
+        "lib/server/libjvm.so",
+        "lib/aarch64/server/libjvm.so",
+        "lib/libverify.so",
+        "lib/libjava.so",
+        "lib/libjimage.so",
+        "lib/libzip.so",
+        "lib/libnet.so",
+        "lib/libnio.so",
+        "lib/aarch64/libverify.so",
+        "lib/aarch64/libjava.so",
+        "lib/aarch64/libzip.so",
+        "lib/aarch64/libnet.so",
+        "lib/aarch64/libnio.so"
+    };
+    size_t count = sizeof(libs) / sizeof(libs[0]);
+    for (size_t i = 0; i < count; i++) {
+        try_dlopen_rel(rt, libs[i]);
+    }
+}
 
 static void *stdout_log_thread(void *arg) {
     ssize_t rdsz;
@@ -70,7 +124,10 @@ Java_com_fxnl_launcher_nativebridge_NativeEngine_nativeInit(
     const char *c_renderer = (*env)->GetStringUTFChars(env, rendererLib, NULL);
     const char *c_runtime = (*env)->GetStringUTFChars(env, runtimeDir, NULL);
 
-    LOGI("Initializing FXNL Native Bridge. Runtime=%s Renderer=%s", c_runtime, c_renderer);
+    if (c_runtime != NULL) {
+        snprintf(g_runtime_dir, sizeof(g_runtime_dir), "%s", c_runtime);
+    }
+    LOGI("Initializing FXNL Native Bridge. Runtime=%s Renderer=%s", g_runtime_dir, c_renderer);
 
     if (c_renderer != NULL && strlen(c_renderer) > 0) {
         if (g_renderer_handle != NULL) {
@@ -88,7 +145,6 @@ Java_com_fxnl_launcher_nativebridge_NativeEngine_nativeInit(
         LOGI("Loaded renderer library: %s", c_renderer);
     }
 
-    // Load MojoLauncher / PojavLauncher execution & GLFW bridges
     dlopen("libopenal.so", RTLD_LAZY | RTLD_GLOBAL);
     dlopen("libSDL3.so", RTLD_LAZY | RTLD_GLOBAL);
     dlopen("libglfw.so", RTLD_LAZY | RTLD_GLOBAL);
@@ -109,6 +165,8 @@ Java_com_fxnl_launcher_nativebridge_NativeEngine_nativeInit(
         p_input_mouse_btn = (fxnl_input_mouse_btn_t) dlsym(g_glfw_handle, "CallbackBridge_nativeSendMouseButton");
         p_input_cursor = (fxnl_input_cursor_t) dlsym(g_glfw_handle, "CallbackBridge_nativeSendCursorPos");
     }
+
+    preload_jre_libs(g_runtime_dir);
 
     (*env)->ReleaseStringUTFChars(env, rendererLib, c_renderer);
     (*env)->ReleaseStringUTFChars(env, runtimeDir, c_runtime);
@@ -162,7 +220,7 @@ Java_com_fxnl_launcher_nativebridge_NativeEngine_nativeLaunchJvm(
 
     void *jli_handle = dlopen(c_jli, RTLD_LAZY | RTLD_GLOBAL);
     if (!jli_handle) {
-        LOGE("dlopen(%s) failed: %s", c_jli, dlerror());
+        write_log_line(dlerror());
         (*env)->ReleaseStringUTFChars(env, libJliPath, c_jli);
         (*env)->ReleaseStringUTFChars(env, workDir, c_workdir);
         return -101;
@@ -170,7 +228,7 @@ Java_com_fxnl_launcher_nativebridge_NativeEngine_nativeLaunchJvm(
 
     JLI_Launch_func jli_launch = (JLI_Launch_func) dlsym(jli_handle, "JLI_Launch");
     if (!jli_launch) {
-        LOGE("dlsym(JLI_Launch) failed: %s", dlerror());
+        write_log_line("dlsym(JLI_Launch) failed");
         dlclose(jli_handle);
         (*env)->ReleaseStringUTFChars(env, libJliPath, c_jli);
         (*env)->ReleaseStringUTFChars(env, workDir, c_workdir);
@@ -188,7 +246,7 @@ Java_com_fxnl_launcher_nativebridge_NativeEngine_nativeLaunchJvm(
     }
     argv[argc] = NULL;
 
-    LOGI("Invoking JLI_Launch with %d arguments...", argc);
+    write_log_line("Calling JLI_Launch...");
     int rc = jli_launch(
         argc, argv,
         0, NULL,
@@ -202,6 +260,10 @@ Java_com_fxnl_launcher_nativebridge_NativeEngine_nativeLaunchJvm(
         JNI_FALSE,
         0
     );
+
+    char rc_msg[64];
+    snprintf(rc_msg, sizeof(rc_msg), "JLI_Launch returned rc=%d", rc);
+    write_log_line(rc_msg);
 
     for (jsize i = 0; i < argc; i++) {
         free(argv[i]);
